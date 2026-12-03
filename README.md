@@ -8,6 +8,8 @@
 
 > Built in one day for the Confluent Streamhouse AI Day hackathon (3 Dec 2026). Uses only real, public certificate data. Nothing is synthetic.
 
+**🏆 Result: 1st runner-up at the Confluent Streamhouse AI Day hackathon. Prize: iPad Air 11.**
+
 ### ▶ Watch the 90-second demo video: [tushararorata.github.io/phishradar](https://tushararorata.github.io/phishradar/)
 
 The video plays in your browser on that page. The dashboard part is a real recording of the live app reading from Lightning Tables, and the voice is generated offline with Kokoro. Nothing is mocked. The same MP4 is in this repo at [`docs/demo/phishradar-demo.mp4`](docs/demo/phishradar-demo.mp4).
