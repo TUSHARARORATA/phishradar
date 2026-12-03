@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (git-ignored) and fill in your own values. Never commit real keys.
+resource_prefix          = "phishradar"
+cloud_region             = "us-east-1"
+kafka_cluster_type       = "standard"
+existing_environment_id  = "env-xxxxxx"   # your Confluent environment ID
+user_id                  = "u-xxxxxx"     # your Confluent user ID
+confluent_cloud_api_key    = "REPLACE_ME"
+confluent_cloud_api_secret = "REPLACE_ME"

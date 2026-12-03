@@ -1,0 +1,10 @@
+# Secrets and local state must never reach the public GitHub repo
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+*.tfvars
+.env
+.env.*
+credentials*
+*.secret
