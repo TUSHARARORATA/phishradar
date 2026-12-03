@@ -51,11 +51,17 @@ def lightning(sql: str) -> list:
     return json.loads(result.stdout or "[]")
 
 
+VERDICT_COLUMNS = (
+    "SELECT `domain`, `brand`, `tld`, `risk_score`, `verdict`, `action`, `evidence`, `logged_at` "
+    "FROM `phish_verdicts_v2`"
+)
+
+
 def build_state() -> dict:
-    alerts = lightning(
-        "SELECT `domain`, `brand`, `tld`, `risk_score`, `verdict`, `action`, `evidence`, `logged_at` "
-        "FROM `phish_verdicts_v2`"
-    )
+    # Lightning returns at most 200 rows per query, so fetch the agent-flagged names first.
+    # Otherwise a busy benign tail can push the flagged names (and their decisions) out of the window.
+    alerts = lightning(VERDICT_COLUMNS + " WHERE `verdict` <> 'LOOKS BENIGN'")
+    alerts += lightning(VERDICT_COLUMNS + " WHERE `verdict` = 'LOOKS BENIGN'")
     decisions = lightning("SELECT `domain`, `decision`, `analyst`, `decided_at` FROM `analyst_decisions`")
     strict = lightning("SELECT `domain` FROM `phish_verdicts`")
 
