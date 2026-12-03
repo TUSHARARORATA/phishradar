@@ -131,8 +131,10 @@ function render(state) {
   const visible = state.alerts
     .filter(a => showBenign || a.verdict !== 'LOOKS BENIGN')
     .sort((a, b) => severity(a.verdict) - severity(b.verdict) || (b.risk_score || 0) - (a.risk_score || 0));
-  document.getElementById('queue_note').textContent =
-    `${state.counts.alerts - visible.length} benign-looking names hidden (the agent said LOOKS BENIGN). Tick the box to show them.`;
+  const benignCount = state.alerts.filter(a => a.verdict === 'LOOKS BENIGN').length;
+  document.getElementById('queue_note').textContent = showBenign
+    ? `showing ${benignCount} benign-looking names (the agent said LOOKS BENIGN).`
+    : `${benignCount} benign-looking names hidden (the agent said LOOKS BENIGN).`;
   const rows = visible.map(a => {
     const done = a.decision
       ? `<span class="done">${a.decision === 'CONFIRM' ? 'confirmed' : 'dismissed'} by ${esc(a.decided_by)}</span>`

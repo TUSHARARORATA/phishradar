@@ -9,3 +9,4 @@
 credentials*
 *.secret
 __pycache__/
+demo/work/
