@@ -8,11 +8,13 @@
 
 > Built in one day for the Confluent Streamhouse AI Day hackathon (3 Dec 2026). Uses only real, public certificate data. Nothing is synthetic.
 
-<a href="docs/demo/phishradar-demo.mp4">
-  <img src="docs/img/demo-poster.jpg" alt="PhishRadar demo video: the analyst queue reading live from Lightning Tables" width="820">
-</a>
+### ▶ Watch the 90-second demo video: [tushararorata.github.io/phishradar](https://tushararorata.github.io/phishradar/)
 
-<sub>▶ Click the picture to watch the 90-second demo ([`docs/demo/phishradar-demo.mp4`](docs/demo/phishradar-demo.mp4)). The dashboard part is a real recording of the live app reading from Lightning Tables, and the voice is generated offline with Kokoro. Nothing is mocked.</sub>
+The video plays in your browser on that page. The dashboard part is a real recording of the live app reading from Lightning Tables, and the voice is generated offline with Kokoro. Nothing is mocked. The same MP4 is in this repo at [`docs/demo/phishradar-demo.mp4`](docs/demo/phishradar-demo.mp4).
+
+<a href="https://tushararorata.github.io/phishradar/">
+  <img src="docs/img/demo-poster.jpg" alt="Click to play the PhishRadar demo video" width="820">
+</a>
 
 ![PhishRadar analyst queue](docs/img/dashboard-live.png)
 
