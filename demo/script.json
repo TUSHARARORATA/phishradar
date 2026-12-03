@@ -1,0 +1,14 @@
+{
+ "intro1": "Introducing [Phish](/fˈɪʃ/) Radar. It finds look alike phishing domains in public certificate logs, using [Confluent](/kˈɑnflUənt/).",
+ "prob1": "Scammers register names like apple I D dash info dot help, and get a real certificate for them. Brand teams often find out too late.",
+ "arch1": "Certificate log names stream into [Kafka](/kˈɑfkə/). [Flink](/flˈɪŋk/) S Q L scores each name against simple rules, like a risky ending, a hyphen, or a lure word.",
+ "arch2": "A [Confluent](/kˈɑnflUənt/) Streaming Agent then reads every candidate, and writes a verdict with the evidence. Lightning Tables serve those verdicts to the dashboard.",
+ "live0": "Here is the real dashboard, reading live from Lightning Tables. The names the agent flagged come first.",
+ "live1": "This one, apple I D dash info dot help, is marked likely phishing, with the reasons written out.",
+ "live2": "Benign looking names are hidden by default. Tick the box to see them.",
+ "live3": "An analyst confirms or dismisses each alert. Every click is written back to [Kafka](/kˈɑfkə/), and the precision panel updates from it.",
+ "sql1": "Under the hood it is plain [Flink](/flˈɪŋk/) S Q L, and one call that runs the Streaming Agent on every candidate.",
+ "gov1": "Every topic has an [Avro](/ˈɑvɹO/) schema, and Stream Lineage shows the whole flow, from the producer to the verdicts.",
+ "honest1": "These are the agent's labels, not proof. Our first analyst test shows zero percent precision on two reviews, and we are still measuring it.",
+ "close1": "[Phish](/fˈɪʃ/) Radar. Real certificate data, [Flink](/flˈɪŋk/) S Q L, a Streaming Agent, and Lightning Tables. The code is on GitHub."
+}

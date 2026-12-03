@@ -12,7 +12,7 @@
   <img src="docs/img/demo-poster.jpg" alt="PhishRadar demo video: the analyst queue reading live from Lightning Tables" width="820">
 </a>
 
-<sub>▶ Click the picture to watch the 90-second demo ([`docs/demo/phishradar-demo.mp4`](docs/demo/phishradar-demo.mp4)). The dashboard part is a real recording of the live app reading from Lightning Tables. Nothing is mocked.</sub>
+<sub>▶ Click the picture to watch the 90-second demo ([`docs/demo/phishradar-demo.mp4`](docs/demo/phishradar-demo.mp4)). The dashboard part is a real recording of the live app reading from Lightning Tables, and the voice is generated offline with Kokoro. Nothing is mocked.</sub>
 
 ![PhishRadar analyst queue](docs/img/dashboard-live.png)
 
@@ -45,13 +45,13 @@
 
 ## Results
 
-Snapshot taken on 3 Dec 2026, about 12:50 IST, from the live Lightning Tables.
+Snapshot taken on 3 Dec 2026, about 13:10 IST, from the live Lightning Tables. The reader is still running, so these counts keep growing.
 
 | Measure | Value | What it means |
 |---|---|---|
-| Alerts in the queue | 301 | names the rules flagged and the agent reviewed (the query returns at most 200 rows per set) |
+| Alerts in the queue | 358 | names the rules flagged and the agent reviewed (the query returns at most 200 rows per set) |
 | Agent: LIKELY PHISHING | 7 | the agent's own label. Not verified by a person yet |
-| Agent: SUSPICIOUS | 94 | the agent wants a human to look |
+| Agent: SUSPICIOUS | 151 | the agent wants a human to look |
 | Analyst reviews | 2 | a test of the loop, both on Microsoft internal names |
 | Precision so far | 0% (0 of 2 confirmed) | a test run, not a measurement. See the limits below |
 
@@ -101,7 +101,9 @@ flowchart LR
 4. Run the Flink statements in `sql/` in order, with the Confluent CLI.
 5. Start the reader: `uv run --with 'confluent-kafka[avro,schemaregistry]' --with cryptography --with certifi python reader/ct_reader.py --minutes 30`
 6. Start the dashboard: `uv run --with 'confluent-kafka[avro,schemaregistry]' --with cryptography --with certifi python dashboard/server.py`, then open http://127.0.0.1:8010/
-7. Record the demo again: `uv run --with playwright python demo/make_demo.py`
+7. Record the demo again (same recipe as our earlier SiteGuard demo: Kokoro voice-over, 1080p frames, a real recording of the live dashboard):
+   - `uv run --with kokoro==0.9.4 --with misaki==0.9.4 --with soundfile --with numpy python demo/tts.py`
+   - `uv run --with playwright --with soundfile --with numpy python demo/make_demo.py`
 
 ## Honest limits
 
