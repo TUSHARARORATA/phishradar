@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishRadar: analyst queue</title>
+<style>
+  :root { --bg:#0b1020; --panel:#121a33; --line:#23305a; --text:#e7ecff; --muted:#9aa6d1;
+          --red:#ff5d6c; --amber:#ffb84d; --green:#4fd1a1; --blue:#7aa2ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; justify-content:space-between; padding:18px 28px;
+           border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:22px; letter-spacing:.2px; }
+  header p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+  .live { font-size:12px; color:var(--green); }
+  .wrap { padding:22px 28px; }
+  .kpis { display:grid; grid-template-columns: repeat(6, 1fr); gap:14px; margin-bottom:18px; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .kpi .n { font-size:28px; font-weight:700; }
+  .kpi .l { font-size:12px; color:var(--muted); margin-top:4px; }
+  .grid { display:grid; grid-template-columns: 2.2fr 1fr; gap:18px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .panel h2 { font-size:15px; margin:4px 0 12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.6px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
+  .domain { font-family: ui-monospace, Menlo, monospace; color:#fff; }
+  .pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+  .PH { background:rgba(255,93,108,.18); color:var(--red); }
+  .SU { background:rgba(255,184,77,.18); color:var(--amber); }
+  .OK { background:rgba(79,209,161,.18); color:var(--green); }
+  .evidence { color:var(--muted); font-size:12px; max-width:420px; line-height:1.4; }
+  button { font:inherit; font-size:12px; border:1px solid var(--line); background:#1b2650; color:var(--text);
+           border-radius:8px; padding:6px 10px; cursor:pointer; margin-right:6px; }
+  button.confirm { border-color:rgba(255,93,108,.6); }
+  button.dismiss { border-color:rgba(79,209,161,.6); }
+  button:disabled { opacity:.45; cursor:default; }
+  .done { font-size:12px; color:var(--muted); }
+  .brand-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .bar { height:6px; background:#1d2857; border-radius:4px; overflow:hidden; margin-top:6px; }
+  .bar > span { display:block; height:100%; background:var(--green); }
+  .note { color:var(--muted); font-size:12px; line-height:1.5; margin-top:12px; }
+  .err { color:var(--red); padding:10px 0; }
+  input { font:inherit; background:#0e1530; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 8px; width:160px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PhishRadar: analyst queue</h1>
+    <p>Real certificate-log names that imitate a brand. Each alert is an agent verdict, not a conviction. A person confirms or dismisses it.</p>
+  </div>
+  <div style="text-align:right">
+    <div class="live" id="live">connecting...</div>
+    <div style="margin-top:6px"><input id="analyst" placeholder="Your name" aria-label="Analyst name"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="n" id="k_alerts">-</div><div class="l">alerts (agent-reviewed)</div></div>
+    <div class="kpi"><div class="n" id="k_phish">-</div><div class="l">likely phishing verdicts</div></div>
+    <div class="kpi"><div class="n" id="k_susp">-</div><div class="l">suspicious verdicts</div></div>
+    <div class="kpi"><div class="n" id="k_reviewed">-</div><div class="l">reviewed by an analyst</div></div>
+    <div class="kpi"><div class="n" id="k_confirmed">-</div><div class="l">confirmed</div></div>
+    <div class="kpi"><div class="n" id="k_precision">-</div><div class="l">precision so far</div></div>
+  </div>
+
+  <div id="error" class="err"></div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Alerts: agent-flagged first</h2>
+      <div class="note" style="margin:0 0 10px">
+        <label><input type="checkbox" id="show_benign" style="width:auto"> show LOOKS BENIGN names too</label>
+        <span id="queue_note"></span>
+      </div>
+      <table>
+        <thead><tr><th>Name seen in certificate log</th><th>Brand</th><th>Score</th><th>Agent verdict</th><th>Why (agent evidence)</th><th>Analyst</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="6">Loading from Lightning Tables...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>Precision by brand</h2>
+      <div id="brands"><div class="done">No analyst decisions yet. Confirm or dismiss an alert to see this change.</div></div>
+      <div class="note">
+        How the loop works: a click writes a decision to the <code>analyst_decisions</code> topic. Lightning Tables expose it, and this panel and the precision number update from it.
+        Precision here is only the share of reviewed alerts that an analyst confirmed. It is not a measure of all phishing.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const analystInput = document.getElementById('analyst');
+analystInput.value = localStorage.getItem('phishradar_analyst') || '';
+analystInput.addEventListener('change', () => localStorage.setItem('phishradar_analyst', analystInput.value.trim()));
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function verdictPill(v) {
+  if (v === 'LIKELY PHISHING') return '<span class="pill PH">LIKELY PHISHING</span>';
+  if (v === 'SUSPICIOUS') return '<span class="pill SU">SUSPICIOUS</span>';
+  return '<span class="pill OK">' + esc(v || 'NO VERDICT') + '</span>';
+}
+
+async function decide(domain, decision, btn) {
+  const analyst = analystInput.value.trim();
+  if (!analyst) { analystInput.focus(); alert('Type your name first, so the decision is recorded with your name.'); return; }
+  localStorage.setItem('phishradar_analyst', analyst);
+  btn.disabled = true;
+  const res = await fetch('/api/decide', {method:'POST', headers:{'Content-Type':'application/json'},
+                 body: JSON.stringify({domain, decision, analyst})});
+  if (!res.ok) { btn.disabled = false; alert('Could not record the decision: ' + (await res.text())); return; }
+  refresh();
+}
+
+function render(state) {
+  const c = state.counts;
+  document.getElementById('k_alerts').textContent = c.alerts;
+  document.getElementById('k_phish').textContent = c.likely_phishing;
+  document.getElementById('k_susp').textContent = c.suspicious;
+  document.getElementById('k_reviewed').textContent = c.reviewed;
+  document.getElementById('k_confirmed').textContent = c.confirmed;
+  document.getElementById('k_precision').textContent = c.precision_so_far === null ? '-' : Math.round(c.precision_so_far * 100) + '%';
+  document.getElementById('live').textContent = 'live from Lightning Tables, updated ' + state.updated_at;
+
+  const severity = v => v === 'LIKELY PHISHING' ? 0 : v === 'SUSPICIOUS' ? 1 : 2;
+  const showBenign = document.getElementById('show_benign').checked;
+  const visible = state.alerts
+    .filter(a => showBenign || a.verdict !== 'LOOKS BENIGN')
+    .sort((a, b) => severity(a.verdict) - severity(b.verdict) || (b.risk_score || 0) - (a.risk_score || 0));
+  document.getElementById('queue_note').textContent =
+    `${state.counts.alerts - visible.length} benign-looking names hidden (the agent said LOOKS BENIGN). Tick the box to show them.`;
+  const rows = visible.map(a => {
+    const done = a.decision
+      ? `<span class="done">${a.decision === 'CONFIRM' ? 'confirmed' : 'dismissed'} by ${esc(a.decided_by)}</span>`
+      : `<button class="confirm" onclick="decide('${esc(a.domain)}','CONFIRM',this)">Confirm</button>` +
+        `<button class="dismiss" onclick="decide('${esc(a.domain)}','DISMISS',this)">Dismiss</button>`;
+    return `<tr>
+      <td class="domain">${esc(a.domain)}</td>
+      <td>${esc(a.brand)}</td>
+      <td>${esc(a.risk_score)}</td>
+      <td>${verdictPill(a.verdict)}</td>
+      <td class="evidence">${esc(a.evidence)}</td>
+      <td>${done}</td>
+    </tr>`;
+  });
+  document.getElementById('rows').innerHTML = rows.join('') || '<tr><td colspan="6">No alerts yet.</td></tr>';
+
+  const brands = Object.entries(state.by_brand);
+  document.getElementById('brands').innerHTML = brands.length
+    ? brands.map(([brand, s]) => {
+        const total = s.confirmed + s.dismissed; const pct = Math.round(100 * s.confirmed / total);
+        return `<div class="brand-row"><span>${esc(brand)}</span><span>${s.confirmed} confirmed, ${s.dismissed} dismissed (${pct}%)</span></div>
+                <div class="bar"><span style="width:${pct}%"></span></div>`;
+      }).join('')
+    : '<div class="done">No analyst decisions yet. Confirm or dismiss an alert to see this change.</div>';
+  document.getElementById('error').textContent = '';
+}
+
+async function refresh() {
+  try {
+    const res = await fetch('/api/state', {cache:'no-store'});
+    const state = await res.json();
+    if (!res.ok) throw new Error(state.error || 'request failed');
+    lastState = state;
+    render(state);
+  } catch (e) {
+    document.getElementById('error').textContent = 'Could not read Lightning Tables: ' + e.message + ' (is the Confluent CLI logged in?)';
+  }
+}
+let lastState = null;
+document.getElementById('show_benign').addEventListener('change', () => { if (lastState) render(lastState); });
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
