@@ -38,7 +38,6 @@ SCENES = [
     ("live", ["live0", "live1", "live2", "live3"]),
     ("sql", ["sql1"]),
     ("lineage", ["gov1"]),
-    ("honest", ["honest1"]),
     ("close", ["close1"]),
 ]
 
@@ -322,7 +321,6 @@ def main():
     segs.append((slides["sql"], span("sql")))
     third = span("lineage") / 3
     segs.extend([(slides["lin1"], third), (slides["lin2"], third), (slides["lin3"], third)])
-    segs.append((slides["honest"], span("honest")))
     segs.append((slides["close"], span("close") + 1.2))
 
     lst = WORK / "frames.txt"
