@@ -12,7 +12,7 @@
 
 ### ▶ Watch the 90-second demo video: [tushararorata.github.io/phishradar](https://tushararorata.github.io/phishradar/)
 
-The video plays in your browser on that page. The dashboard part is a real recording of the live app reading from Lightning Tables, and the voice is generated offline with Kokoro. Nothing is mocked. The same MP4 is in this repo at [`docs/demo/phishradar-demo.mp4`](docs/demo/phishradar-demo.mp4).
+The video plays in your browser on that page. The dashboard part is a real recording of the live app reading from Lightning Tables. Nothing is mocked. The same MP4 is in this repo at [`docs/demo/phishradar-demo.mp4`](docs/demo/phishradar-demo.mp4).
 
 <a href="https://tushararorata.github.io/phishradar/">
   <img src="docs/img/demo-poster.jpg" alt="Click to play the PhishRadar demo video" width="820">
@@ -105,9 +105,6 @@ flowchart LR
 4. Run the Flink statements in `sql/` in order, with the Confluent CLI.
 5. Start the reader: `uv run --with 'confluent-kafka[avro,schemaregistry]' --with cryptography --with certifi python reader/ct_reader.py --minutes 30`
 6. Start the dashboard: `uv run --with 'confluent-kafka[avro,schemaregistry]' --with cryptography --with certifi python dashboard/server.py`, then open http://127.0.0.1:8010/
-7. Record the demo again (same recipe as our earlier SiteGuard demo: Kokoro voice-over, 1080p frames, a real recording of the live dashboard):
-   - `uv run --with kokoro==0.9.4 --with misaki==0.9.4 --with soundfile --with numpy python demo/tts.py`
-   - `uv run --with playwright --with soundfile --with numpy python demo/make_demo.py`
 
 ## Honest limits
 

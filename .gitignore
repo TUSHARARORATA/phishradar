@@ -10,3 +10,6 @@ credentials*
 *.secret
 __pycache__/
 demo/work/
+
+# Video tools kept private
+demo/
